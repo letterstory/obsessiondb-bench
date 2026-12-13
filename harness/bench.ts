@@ -136,20 +136,33 @@ async function scalar(conn: Connection, sql: string, timeoutMs = queryTimeoutMs,
 
 // Hosted services idle and cold-start: keep trying until the service answers, then run a few
 // untimed queries before anything is timed.
-async function wakeUp(conn: Connection): Promise<void> {
-	const deadline = Date.now() + 5 * 60_000;
+// Returns the server's version.
+async function wakeUp(conn: Connection): Promise<string> {
+	const started = Date.now();
+	const deadline = started + 5 * 60_000;
+	let attempts = 0;
+	let answered = 0;
 	for (;;) {
+		attempts++;
 		try {
 			await query(conn, "SELECT 1", { timeoutMs: queryTimeoutMs });
-			break;
+			answered++;
+			for (let i = 0; i < 3; i++) await query(conn, "SELECT 1", { timeoutMs: queryTimeoutMs });
+			return await scalar(conn, "SELECT version()");
 		} catch (error) {
 			const e = error as QueryError;
-			if (!(e instanceof QueryError) || !e.retryable || Date.now() > deadline) throw error;
+			if (!(e instanceof QueryError) || !e.retryable || Date.now() > deadline) {
+				if (!(e instanceof QueryError) || attempts === 1) throw error;
+				const minutes = ((Date.now() - started) / 60_000).toFixed(1);
+				const history = answered
+					? `it answered SELECT 1 on ${answered} of ${attempts} attempts but never completed the warm-up`
+					: `it never answered SELECT 1`;
+				throw new QueryError(`${e.message}, still after ${attempts} attempts over ${minutes} minutes (${history})`, e.kind, e.status);
+			}
 			log(`  not answering yet (${e.message}); retrying`);
 			await sleep(10_000);
 		}
 	}
-	for (let i = 0; i < 3; i++) await query(conn, "SELECT 1", { timeoutMs: queryTimeoutMs });
 }
 
 // Reads each query's server-side duration from system.query_log.
@@ -243,8 +256,7 @@ async function runContender(c: Contender, clickbench: { create: string; queries:
 	let version: string;
 	try {
 		log(`${c.name}: connecting and warming up`);
-		await wakeUp(conn);
-		version = await scalar(conn, "SELECT version()");
+		version = await wakeUp(conn);
 	} catch (error) {
 		return failed("connection", error);
 	}

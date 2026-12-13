@@ -86,7 +86,22 @@ const NETWORK_ERRORS: Record<string, string> = {
 
 const RETRYABLE = new Set(["ECONNREFUSED", "ECONNRESET", "EAI_AGAIN", "ETIMEDOUT", "EHOSTUNREACH", "ENETUNREACH", "EPIPE"]);
 
-export function query(conn: Connection, sql: string, options: QueryOptions): Promise<QueryResult> {
+// A keep-alive socket the service (or its load balancer) has already closed resets the next
+// request sent on it before the service reads it. That request is sent again once, on a new socket.
+const STALE_SOCKET = new Set(["ECONNRESET", "EPIPE"]);
+
+export async function query(conn: Connection, sql: string, options: QueryOptions): Promise<QueryResult> {
+	try {
+		return await attempt(conn, sql, options);
+	} catch (error) {
+		if (error instanceof StaleSocketError) return attempt(conn, sql, options, true);
+		throw error;
+	}
+}
+
+class StaleSocketError extends QueryError {}
+
+function attempt(conn: Connection, sql: string, options: QueryOptions, freshSocket = false): Promise<QueryResult> {
 	const url = new URL(conn.url);
 	if (options.database) url.searchParams.set("database", options.database);
 	if (options.queryId) url.searchParams.set("query_id", options.queryId);
@@ -94,17 +109,21 @@ export function query(conn: Connection, sql: string, options: QueryOptions): Pro
 	for (const [name, value] of Object.entries(options.settings ?? {})) url.searchParams.set(name, String(value));
 
 	const lib = url.protocol === "http:" ? http : https;
-	const agent = agents[url.protocol === "http:" ? "http:" : "https:"];
+	const agent = freshSocket ? false : agents[url.protocol === "http:" ? "http:" : "https:"];
 	const body = Buffer.from(sql, "utf8");
 
 	return new Promise((resolve, reject) => {
 		const start = performance.now();
 		let settled = false;
+		let responded = false;
 		const finish = (error: QueryError | null, result?: QueryResult) => {
 			if (settled) return;
 			settled = true;
 			clearTimeout(timer);
-			if (error) reject(new QueryError(redact(error.message, conn.secrets), error.kind, error.status, error.retryable));
+			if (error) {
+				const Kind = error instanceof StaleSocketError ? StaleSocketError : QueryError;
+				reject(new Kind(redact(error.message, conn.secrets), error.kind, error.status, error.retryable));
+			}
 			else resolve(result as QueryResult);
 		};
 		const req = lib.request(
@@ -120,6 +139,7 @@ export function query(conn: Connection, sql: string, options: QueryOptions): Pro
 				},
 			},
 			(res) => {
+				responded = true;
 				const chunks: Buffer[] = [];
 				res.on("data", (chunk: Buffer) => chunks.push(chunk));
 				res.on("error", (err: NodeJS.ErrnoException) => finish(networkError(err)));
@@ -140,7 +160,14 @@ export function query(conn: Connection, sql: string, options: QueryOptions): Pro
 			finish(new QueryError(`timed out after ${Math.round(options.timeoutMs / 1000)} s`, "timeout", null, true));
 			req.destroy();
 		}, options.timeoutMs);
-		req.on("error", (err: NodeJS.ErrnoException) => finish(networkError(err)));
+		req.on("error", (err: NodeJS.ErrnoException) => {
+			const e = networkError(err);
+			if (!freshSocket && req.reusedSocket && !responded && STALE_SOCKET.has(err.code ?? "")) {
+				finish(new StaleSocketError(e.message, e.kind, e.status, e.retryable));
+			} else {
+				finish(e);
+			}
+		});
 		req.end(body);
 	});
 }

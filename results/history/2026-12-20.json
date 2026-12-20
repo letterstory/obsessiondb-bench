@@ -1,0 +1,909 @@
+{
+	"version": 1,
+	"bench": "obsessionbench",
+	"ran_at": "2026-12-20T19:59:09Z",
+	"environment": {
+		"runner": "Linux 6.1.141 x64, 2 x Intel(R) Xeon(R) Processor @ 3.20GHz, 8 GB RAM",
+		"node": "v24.22.1",
+		"harness_commit": "f4c46f2f58fab2fa70fbddbfa8b48d98314c684d",
+		"clickbench": "https://github.com/ClickHouse/ClickBench @ 0cb36ab1a62c445414828aae1c9dccacb71af37b (clickhouse-cloud/create.sql, clickhouse-cloud/queries.sql)",
+		"scale": "BENCH_SCALE=10: 10 of 100 ClickBench partitioned parquet files (https://datasets.clickhouse.com/hits_compatible/athena_partitioned/hits_{0..9}.parquet)",
+		"repetitions": "BENCH_REPETITIONS=5",
+		"query_timeout": "60 s",
+		"concurrency": "4 clients x 3 rounds, seed 20261031",
+		"geomean": "geomean_query_ms is the geometric mean of the 43 per-query median server times (medians under 1 ms count as 1 ms)",
+		"query_settings": "use_query_cache=0, max_execution_time=60, log_queries=1",
+		"client": "ClickHouse HTTP interface over HTTPS, node:https with keep-alive, wait_end_of_query=1",
+		"subject_version": "26.8.34.1",
+		"subject_region": "eu-central (as set up for the run; see METHODOLOGY.md)",
+		"subject_instance": "Free developer tier, single node, 4 vCPU / 8 GB RAM",
+		"subject_price": "$0.438356/hour, Nearest paid ObsessionDB equivalent of the free 4 vCPU / 8 GB instance: one 16 GB node (2 compute units, 4 vCPU), the smallest paid size with at least 4 vCPU and 8 GB, at the listed $20 per GB of memory per node per month = $320/month, divided by 730 hours a month (the free tier is not used as the price), read 2026-10-31 from https://obsessiondb.com/pricing",
+		"clickhouse-cloud_version": "not measured (failed)",
+		"clickhouse-cloud_region": "AWS eu-central-1 (as set up for the run; see METHODOLOGY.md)",
+		"clickhouse-cloud_instance": "1 replica, fixed 12 GiB / 3 vCPU (autoscaling off: min = max)",
+		"clickhouse-cloud_price": "$0.39375/hour, ClickHouse Cloud Basic plan (its 1-replica 12 GiB / 3 vCPU size) in AWS eu-central-1: $0.2625 per compute-unit-hour (1 unit = 8 GiB / 2 vCPU) x 1.5 units, read 2026-10-31 from https://clickhouse.com/pricing"
+	},
+	"summary": "Typical query time (geometric mean) (server-side, lower is better) on the 43 ClickBench queries over 10,000,000 rows, 5 warm runs each: ObsessionDB 78.6 ms; not measured: ClickHouse Cloud failed.",
+	"contenders": [
+		{
+			"id": "subject",
+			"name": "ObsessionDB",
+			"status": "ok",
+			"metrics": {
+				"geomean_query_ms": 78.6,
+				"suite_seconds": 10.72,
+				"p50_latency_ms": 115,
+				"p99_latency_ms": 3825.1,
+				"concurrent_p99_ms": 12599.9,
+				"load_rows_per_sec": 281979,
+				"cost_per_1k_queries_usd": 0.030653
+			},
+			"notes": null,
+			"details": {
+				"version": "26.8.34.1",
+				"load": {
+					"rows": 10000000,
+					"seconds": 35.464,
+					"files": 10,
+					"server_insert_ms": 35451
+				},
+				"end_to_end": {
+					"geomean_query_ms": 91.8,
+					"p99_latency_ms": 3830.3,
+					"p50_latency_ms": 120,
+					"suite_seconds": 10.948,
+					"concurrent_p99_ms": 12604
+				},
+				"clickbench_warm": [
+					{
+						"query": 1,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							1,
+							1,
+							1,
+							1,
+							1
+						],
+						"end_to_end_ms": [
+							4.6,
+							4.1,
+							4.5,
+							4,
+							3.8
+						]
+					},
+					{
+						"query": 2,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							9,
+							9,
+							8,
+							10,
+							10
+						],
+						"end_to_end_ms": [
+							11.7,
+							12.1,
+							11.2,
+							12.7,
+							13.9
+						]
+					},
+					{
+						"query": 3,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							18,
+							16,
+							16,
+							16,
+							20
+						],
+						"end_to_end_ms": [
+							21.1,
+							18.6,
+							18.9,
+							19.4,
+							23.4
+						]
+					},
+					{
+						"query": 4,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							21,
+							21,
+							21,
+							23,
+							20
+						],
+						"end_to_end_ms": [
+							24,
+							24.8,
+							25.1,
+							26.3,
+							22.7
+						]
+					},
+					{
+						"query": 5,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							71,
+							67,
+							63,
+							88,
+							82
+						],
+						"end_to_end_ms": [
+							74.3,
+							70.7,
+							66.3,
+							91.7,
+							85.8
+						]
+					},
+					{
+						"query": 6,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							201,
+							166,
+							151,
+							163,
+							186
+						],
+						"end_to_end_ms": [
+							206.9,
+							170.7,
+							157.3,
+							168.5,
+							192.5
+						]
+					},
+					{
+						"query": 7,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							13,
+							12,
+							12,
+							12,
+							12
+						],
+						"end_to_end_ms": [
+							18.5,
+							18.8,
+							20.3,
+							17.2,
+							18.4
+						]
+					},
+					{
+						"query": 8,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							13,
+							13,
+							12,
+							11,
+							14
+						],
+						"end_to_end_ms": [
+							17.5,
+							17,
+							17,
+							16.8,
+							18.9
+						]
+					},
+					{
+						"query": 9,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							118,
+							115,
+							155,
+							119,
+							121
+						],
+						"end_to_end_ms": [
+							123.8,
+							120,
+							159.6,
+							123.5,
+							126.3
+						]
+					},
+					{
+						"query": 10,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							137,
+							163,
+							147,
+							138,
+							141
+						],
+						"end_to_end_ms": [
+							142.4,
+							167.6,
+							152.7,
+							142.7,
+							146.9
+						]
+					},
+					{
+						"query": 11,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							33,
+							37,
+							38,
+							38,
+							43
+						],
+						"end_to_end_ms": [
+							38.6,
+							42.3,
+							44,
+							43.6,
+							48.1
+						]
+					},
+					{
+						"query": 12,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							54,
+							45,
+							49,
+							46,
+							51
+						],
+						"end_to_end_ms": [
+							60.1,
+							49.8,
+							54.1,
+							51.2,
+							56.1
+						]
+					},
+					{
+						"query": 13,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							185,
+							187,
+							172,
+							181,
+							183
+						],
+						"end_to_end_ms": [
+							190.1,
+							192.1,
+							177.6,
+							186.2,
+							190.7
+						]
+					},
+					{
+						"query": 14,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							289,
+							275,
+							298,
+							355,
+							352
+						],
+						"end_to_end_ms": [
+							294.2,
+							281.4,
+							306.7,
+							364.8,
+							357.2
+						]
+					},
+					{
+						"query": 15,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							269,
+							269,
+							287,
+							245,
+							253
+						],
+						"end_to_end_ms": [
+							273.5,
+							274.3,
+							293,
+							250.1,
+							258.2
+						]
+					},
+					{
+						"query": 16,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							118,
+							125,
+							116,
+							121,
+							119
+						],
+						"end_to_end_ms": [
+							123,
+							130.4,
+							121,
+							126.7,
+							123.8
+						]
+					},
+					{
+						"query": 17,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							360,
+							375,
+							346,
+							366,
+							352
+						],
+						"end_to_end_ms": [
+							365.7,
+							381.6,
+							351.5,
+							370.7,
+							356.8
+						]
+					},
+					{
+						"query": 18,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							227,
+							226,
+							271,
+							222,
+							223
+						],
+						"end_to_end_ms": [
+							232.1,
+							230.3,
+							276.3,
+							228.2,
+							227.2
+						]
+					},
+					{
+						"query": 19,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							492,
+							595,
+							536,
+							646,
+							626
+						],
+						"end_to_end_ms": [
+							497.1,
+							601.5,
+							540.8,
+							651.3,
+							631.4
+						]
+					},
+					{
+						"query": 20,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							3,
+							3,
+							2,
+							3,
+							3
+						],
+						"end_to_end_ms": [
+							7.3,
+							7,
+							6.9,
+							7,
+							7.9
+						]
+					},
+					{
+						"query": 21,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							111,
+							110,
+							145,
+							101,
+							110
+						],
+						"end_to_end_ms": [
+							115.4,
+							115.9,
+							150,
+							106.2,
+							119.1
+						]
+					},
+					{
+						"query": 22,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							32,
+							22,
+							25,
+							232,
+							25
+						],
+						"end_to_end_ms": [
+							36.4,
+							27.1,
+							36.9,
+							245.1,
+							42.9
+						]
+					},
+					{
+						"query": 23,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							428,
+							442,
+							394,
+							408,
+							371
+						],
+						"end_to_end_ms": [
+							433.5,
+							448.7,
+							400.7,
+							413.5,
+							376.8
+						]
+					},
+					{
+						"query": 24,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							181,
+							183,
+							187,
+							197,
+							206
+						],
+						"end_to_end_ms": [
+							185.9,
+							188.1,
+							190.9,
+							202.7,
+							211.2
+						]
+					},
+					{
+						"query": 25,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							125,
+							134,
+							140,
+							143,
+							157
+						],
+						"end_to_end_ms": [
+							130.1,
+							138.3,
+							145.2,
+							151.7,
+							162.4
+						]
+					},
+					{
+						"query": 26,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							86,
+							88,
+							85,
+							83,
+							80
+						],
+						"end_to_end_ms": [
+							91.4,
+							93,
+							90.2,
+							88.4,
+							85.9
+						]
+					},
+					{
+						"query": 27,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							133,
+							150,
+							155,
+							162,
+							134
+						],
+						"end_to_end_ms": [
+							138.3,
+							155.3,
+							159,
+							166.8,
+							138.4
+						]
+					},
+					{
+						"query": 28,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							115,
+							126,
+							124,
+							121,
+							126
+						],
+						"end_to_end_ms": [
+							119.6,
+							129.6,
+							129.1,
+							129,
+							131.6
+						]
+					},
+					{
+						"query": 29,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							3905,
+							3741,
+							3795,
+							3844,
+							3830
+						],
+						"end_to_end_ms": [
+							3912.3,
+							3746.4,
+							3803.3,
+							3849.6,
+							3834.7
+						]
+					},
+					{
+						"query": 30,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							29,
+							28,
+							36,
+							26,
+							26
+						],
+						"end_to_end_ms": [
+							33.8,
+							33.4,
+							42.1,
+							31.5,
+							31.5
+						]
+					},
+					{
+						"query": 31,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							120,
+							120,
+							127,
+							115,
+							105
+						],
+						"end_to_end_ms": [
+							125,
+							125.2,
+							131.8,
+							119.4,
+							112.2
+						]
+					},
+					{
+						"query": 32,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							141,
+							144,
+							154,
+							131,
+							144
+						],
+						"end_to_end_ms": [
+							146.2,
+							150.4,
+							158.8,
+							137,
+							149.1
+						]
+					},
+					{
+						"query": 33,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							656,
+							768,
+							698,
+							649,
+							687
+						],
+						"end_to_end_ms": [
+							668.8,
+							772.7,
+							702.7,
+							655.8,
+							693.4
+						]
+					},
+					{
+						"query": 34,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							965,
+							886,
+							821,
+							769,
+							786
+						],
+						"end_to_end_ms": [
+							976.9,
+							895.5,
+							826.2,
+							776.9,
+							790.7
+						]
+					},
+					{
+						"query": 35,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							856,
+							783,
+							834,
+							756,
+							757
+						],
+						"end_to_end_ms": [
+							862,
+							787.7,
+							839.5,
+							762.5,
+							761.6
+						]
+					},
+					{
+						"query": 36,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							70,
+							71,
+							64,
+							68,
+							68
+						],
+						"end_to_end_ms": [
+							76.4,
+							75.8,
+							73.2,
+							74.8,
+							74.5
+						]
+					},
+					{
+						"query": 37,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							56,
+							63,
+							60,
+							63,
+							65
+						],
+						"end_to_end_ms": [
+							61.6,
+							67.7,
+							64.9,
+							68,
+							70.3
+						]
+					},
+					{
+						"query": 38,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							41,
+							36,
+							40,
+							38,
+							36
+						],
+						"end_to_end_ms": [
+							45.5,
+							41.3,
+							44.7,
+							42.6,
+							41.9
+						]
+					},
+					{
+						"query": 39,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							32,
+							33,
+							35,
+							34,
+							33
+						],
+						"end_to_end_ms": [
+							38.3,
+							38.5,
+							40.1,
+							39.5,
+							38.3
+						]
+					},
+					{
+						"query": 40,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							123,
+							122,
+							126,
+							110,
+							126
+						],
+						"end_to_end_ms": [
+							128.1,
+							128,
+							132.3,
+							115.1,
+							130.8
+						]
+					},
+					{
+						"query": 41,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							18,
+							19,
+							22,
+							23,
+							19
+						],
+						"end_to_end_ms": [
+							26.4,
+							24.1,
+							26.6,
+							28,
+							24.5
+						]
+					},
+					{
+						"query": 42,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							15,
+							13,
+							16,
+							13,
+							14
+						],
+						"end_to_end_ms": [
+							20.2,
+							18.5,
+							22,
+							18.1,
+							19.3
+						]
+					},
+					{
+						"query": 43,
+						"status": "ok",
+						"error": null,
+						"server_ms": [
+							11,
+							10,
+							14,
+							11,
+							14
+						],
+						"end_to_end_ms": [
+							16,
+							16.8,
+							19,
+							16.2,
+							19.7
+						]
+					}
+				],
+				"concurrent": {
+					"clients": 4,
+					"rounds": 3,
+					"seed": 20261031,
+					"queries_ok": 516,
+					"queries_failed": 0,
+					"failed_queries": {},
+					"errors": []
+				},
+				"price": {
+					"usd_per_hour": 0.438356,
+					"basis": "Nearest paid ObsessionDB equivalent of the free 4 vCPU / 8 GB instance: one 16 GB node (2 compute units, 4 vCPU), the smallest paid size with at least 4 vCPU and 8 GB, at the listed $20 per GB of memory per node per month = $320/month, divided by 730 hours a month (the free tier is not used as the price)",
+					"source_url": "https://obsessiondb.com/pricing",
+					"read_on": "2026-10-31"
+				}
+			}
+		},
+		{
+			"id": "clickhouse-cloud",
+			"name": "ClickHouse Cloud",
+			"status": "failed",
+			"metrics": {
+				"geomean_query_ms": null,
+				"suite_seconds": null,
+				"p50_latency_ms": null,
+				"p99_latency_ms": null,
+				"concurrent_p99_ms": null,
+				"load_rows_per_sec": null,
+				"cost_per_1k_queries_usd": null
+			},
+			"notes": "Failed during connection: host not found (ENOTFOUND)"
+		}
+	]
+}
